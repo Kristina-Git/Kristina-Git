@@ -9,7 +9,11 @@ async function upsertUser(email: string, fullName: string, role: Role, extra: Re
   const passwordHash = await bcrypt.hash(DEMO_PASSWORD, 10);
   return prisma.user.upsert({
     where: { email },
-    update: {},
+    // Keep role in sync with this seed script on every boot -- e.g. so a prior deploy's
+    // ADMIN/COMPLIANCE_OFFICER demo accounts self-heal to BACK_OFFICE after a role model
+    // change, without needing a separate one-off migration. Scoped to these known demo
+    // emails only; never touches a real client's record.
+    update: { role },
     create: { email, fullName, role, passwordHash, ...extra },
   });
 }
