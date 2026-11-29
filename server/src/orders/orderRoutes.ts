@@ -37,7 +37,7 @@ function handle(res: import("express").Response, err: unknown) {
   return res.status(500).json({ error: "Internal server error" });
 }
 
-orderRouter.post("/", requireRole("CLIENT", "DEALER", "ADMIN"), async (req, res) => {
+orderRouter.post("/", requireRole("CLIENT", "DEALER", "BACK_OFFICE"), async (req, res) => {
   const parsed = createOrderSchema.safeParse(req.body);
   if (!parsed.success) return res.status(400).json({ error: "Invalid request", details: parsed.error.flatten() });
   try {
@@ -60,7 +60,7 @@ orderRouter.get("/", async (req, res) => {
 
 // A clean, per-order trade blotter (as opposed to /audit/export.csv, which is the raw
 // system-wide action log). A CLIENT always gets only their own orders regardless of
-// ?clientId; DEALER/COMPLIANCE_OFFICER/ADMIN can pass ?clientId to get one client's activity,
+// ?clientId; DEALER/BACK_OFFICE can pass ?clientId to get one client's activity,
 // or omit it for everyone's. Registered before /:id so "export.csv" isn't parsed as an order id.
 orderRouter.get("/export.csv", async (req, res) => {
   const { status, clientId, instrumentSymbol } = req.query;
@@ -140,7 +140,7 @@ orderRouter.get("/:id", async (req, res) => {
   }
 });
 
-orderRouter.post("/:id/accept", requireRole("DEALER", "ADMIN"), async (req, res) => {
+orderRouter.post("/:id/accept", requireRole("DEALER", "BACK_OFFICE"), async (req, res) => {
   try {
     const order = await acceptOrder(req.user!, req.params.id, clientIp(req));
     res.json(order);
@@ -149,7 +149,7 @@ orderRouter.post("/:id/accept", requireRole("DEALER", "ADMIN"), async (req, res)
   }
 });
 
-orderRouter.post("/:id/reject", requireRole("DEALER", "COMPLIANCE_OFFICER", "ADMIN"), async (req, res) => {
+orderRouter.post("/:id/reject", requireRole("DEALER", "BACK_OFFICE"), async (req, res) => {
   const parsed = rejectOrderSchema.safeParse(req.body);
   if (!parsed.success) return res.status(400).json({ error: "Invalid request", details: parsed.error.flatten() });
   try {
@@ -160,7 +160,7 @@ orderRouter.post("/:id/reject", requireRole("DEALER", "COMPLIANCE_OFFICER", "ADM
   }
 });
 
-orderRouter.post("/:id/compliance-approve", requireRole("COMPLIANCE_OFFICER", "ADMIN"), async (req, res) => {
+orderRouter.post("/:id/compliance-approve", requireRole("BACK_OFFICE"), async (req, res) => {
   const parsed = complianceDecisionSchema.safeParse(req.body);
   if (!parsed.success) return res.status(400).json({ error: "Invalid request", details: parsed.error.flatten() });
   try {
@@ -171,7 +171,7 @@ orderRouter.post("/:id/compliance-approve", requireRole("COMPLIANCE_OFFICER", "A
   }
 });
 
-orderRouter.post("/:id/execute", requireRole("DEALER", "ADMIN"), async (req, res) => {
+orderRouter.post("/:id/execute", requireRole("DEALER", "BACK_OFFICE"), async (req, res) => {
   const parsed = executeOrderSchema.safeParse(req.body);
   if (!parsed.success) return res.status(400).json({ error: "Invalid request", details: parsed.error.flatten() });
   try {
@@ -193,7 +193,7 @@ orderRouter.post("/:id/cancel", async (req, res) => {
   }
 });
 
-orderRouter.post("/:id/flag", requireRole("COMPLIANCE_OFFICER", "ADMIN"), async (req, res) => {
+orderRouter.post("/:id/flag", requireRole("BACK_OFFICE"), async (req, res) => {
   const parsed = flagOrderSchema.safeParse(req.body);
   if (!parsed.success) return res.status(400).json({ error: "Invalid request", details: parsed.error.flatten() });
   try {
@@ -206,7 +206,7 @@ orderRouter.post("/:id/flag", requireRole("COMPLIANCE_OFFICER", "ADMIN"), async 
 
 orderRouter.post(
   "/:id/request-fee-confirmation",
-  requireRole("COMPLIANCE_OFFICER", "ADMIN"),
+  requireRole("BACK_OFFICE"),
   async (req, res) => {
     const parsed = requestFeeConfirmationSchema.safeParse(req.body);
     if (!parsed.success) return res.status(400).json({ error: "Invalid request", details: parsed.error.flatten() });

@@ -66,7 +66,7 @@ describe("client invites", () => {
 
   it("only compliance/admin can bulk import; dealer cannot", async () => {
     const { token: dealerToken } = await makeUser("DEALER", "dealer");
-    const { token: complianceToken } = await makeUser("COMPLIANCE_OFFICER", "compliance");
+    const { token: complianceToken } = await makeUser("BACK_OFFICE", "compliance");
 
     const csv = [
       "fullName,email,clientCode",
@@ -87,7 +87,7 @@ describe("client invites", () => {
   });
 
   it("bulk import also accepts tab-separated rows (Excel copy-paste)", async () => {
-    const { token: complianceToken } = await makeUser("COMPLIANCE_OFFICER", "compliance");
+    const { token: complianceToken } = await makeUser("BACK_OFFICE", "compliance");
     const csv = ["fullName\temail\tjurisdiction", `Tab Client\ttabclient-${Date.now()}@test.example\tCayman Islands`].join(
       "\n"
     );

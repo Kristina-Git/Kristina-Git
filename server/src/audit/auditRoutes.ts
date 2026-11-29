@@ -4,10 +4,10 @@ import { queryAuditLog, verifyChain } from "./auditService";
 
 export const auditRouter = Router();
 
-// The audit trail is restricted to Compliance and Admin: clients and dealers can see the
+// The audit trail is restricted to Back Office: clients and dealers can see the
 // order-level history for their own orders via /orders/:id, but the full, cross-entity
 // system audit log is a compliance/regulatory surface.
-auditRouter.use(requireAuth, requireRole("COMPLIANCE_OFFICER", "ADMIN"));
+auditRouter.use(requireAuth, requireRole("BACK_OFFICE"));
 
 auditRouter.get("/", async (req, res) => {
   const { entityType, entityId, actorId, action, from, to, page, pageSize } = req.query;

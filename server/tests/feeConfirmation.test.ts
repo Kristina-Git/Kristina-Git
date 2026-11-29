@@ -9,7 +9,7 @@ const app = createApp();
 async function executedOrder() {
   const { user: client, token: clientToken } = await makeUser("CLIENT", "client");
   const { token: dealerToken } = await makeUser("DEALER", "dealer");
-  const { token: complianceToken } = await makeUser("COMPLIANCE_OFFICER", "compliance-setup");
+  const { token: complianceToken } = await makeUser("BACK_OFFICE", "compliance-setup");
 
   const createRes = await request(app)
     .post("/orders")
@@ -44,7 +44,7 @@ describe("fee confirmation (audit sampling)", () => {
 
   it("full happy path: compliance requests, client confirms", async () => {
     const { orderId, clientToken } = await executedOrder();
-    const { token: complianceToken } = await makeUser("COMPLIANCE_OFFICER", "compliance");
+    const { token: complianceToken } = await makeUser("BACK_OFFICE", "compliance");
 
     const requestRes = await request(app)
       .post(`/orders/${orderId}/request-fee-confirmation`)
@@ -70,7 +70,7 @@ describe("fee confirmation (audit sampling)", () => {
 
   it("client can dispute with a required note", async () => {
     const { orderId, clientToken } = await executedOrder();
-    const { token: complianceToken } = await makeUser("COMPLIANCE_OFFICER", "compliance");
+    const { token: complianceToken } = await makeUser("BACK_OFFICE", "compliance");
 
     await request(app)
       .post(`/orders/${orderId}/request-fee-confirmation`)
@@ -95,7 +95,7 @@ describe("fee confirmation (audit sampling)", () => {
   it("only compliance/admin can request; only the order's own client can respond", async () => {
     const { orderId, dealerToken } = await executedOrder();
     const { token: otherClientToken } = await makeUser("CLIENT", "other-client");
-    const { token: complianceToken } = await makeUser("COMPLIANCE_OFFICER", "compliance");
+    const { token: complianceToken } = await makeUser("BACK_OFFICE", "compliance");
 
     const dealerAttempt = await request(app)
       .post(`/orders/${orderId}/request-fee-confirmation`)
@@ -117,7 +117,7 @@ describe("fee confirmation (audit sampling)", () => {
 
   it("cannot request fee confirmation on an order that hasn't been executed yet", async () => {
     const { token: clientToken } = await makeUser("CLIENT", "client");
-    const { token: complianceToken } = await makeUser("COMPLIANCE_OFFICER", "compliance");
+    const { token: complianceToken } = await makeUser("BACK_OFFICE", "compliance");
 
     const createRes = await request(app)
       .post("/orders")

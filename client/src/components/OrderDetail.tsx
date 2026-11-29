@@ -124,13 +124,13 @@ export default function OrderDetail({ order, onChanged }: { order: Order; onChan
             Accept
           </button>
         )}
-        {["DEALER", "COMPLIANCE_OFFICER"].includes(role) &&
+        {["DEALER", "BACK_OFFICE"].includes(role) &&
           ["PENDING_REVIEW", "PENDING_COMPLIANCE_APPROVAL"].includes(order.status) && (
             <button disabled={busy} onClick={() => setShowReject((v) => !v)}>
               Reject
             </button>
           )}
-        {role === "COMPLIANCE_OFFICER" && order.status === "PENDING_COMPLIANCE_APPROVAL" && (
+        {role === "BACK_OFFICE" && order.status === "PENDING_COMPLIANCE_APPROVAL" && (
           <button
             disabled={busy}
             onClick={() => run(() => api.complianceApprove(order.id, complianceNotes || undefined))}
@@ -148,12 +148,12 @@ export default function OrderDetail({ order, onChanged }: { order: Order; onChan
             Cancel
           </button>
         )}
-        {role === "COMPLIANCE_OFFICER" && !order.complianceFlag && (
+        {role === "BACK_OFFICE" && !order.complianceFlag && (
           <button disabled={busy} onClick={() => setShowFlag((v) => !v)}>
             Flag for review
           </button>
         )}
-        {role === "COMPLIANCE_OFFICER" && order.status === "EXECUTED" && order.feeConfirmationStatus !== "PENDING" && (
+        {role === "BACK_OFFICE" && order.status === "EXECUTED" && order.feeConfirmationStatus !== "PENDING" && (
           <button disabled={busy} onClick={() => setShowFeeRequest((v) => !v)}>
             {order.feeConfirmationStatus === "NONE" ? "Request fee confirmation" : "Re-request fee confirmation"}
           </button>
@@ -193,7 +193,7 @@ export default function OrderDetail({ order, onChanged }: { order: Order; onChan
         </div>
       )}
 
-      {role === "COMPLIANCE_OFFICER" && order.status === "PENDING_COMPLIANCE_APPROVAL" && (
+      {role === "BACK_OFFICE" && order.status === "PENDING_COMPLIANCE_APPROVAL" && (
         <div className="inline-form">
           <label>
             Approval notes (optional)

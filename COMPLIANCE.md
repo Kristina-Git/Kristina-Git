@@ -44,7 +44,7 @@ that; a hash chain gives you a verifiable, evidence-grade trail instead.
 ### 2. Segregation of duties / four-eyes control
 
 - A dealer cannot accept an order they personally entered on a client's behalf.
-- A compliance officer cannot approve an order entered by themselves.
+- A back office user cannot approve an order entered by themselves.
 - Client-submitted orders always require a *different* person (a dealer) to accept them, and
   execution and compliance approval are separate actions with separate role requirements.
 
@@ -56,7 +56,7 @@ transaction unchecked — relevant to both operational risk and AML controls.
 
 Orders at or above `COMPLIANCE_APPROVAL_THRESHOLD` (configurable; default notional $100,000),
 and all `MARKET` orders (whose notional is unknown until fill), are routed to
-`PENDING_COMPLIANCE_APPROVAL` and cannot be executed until a compliance officer signs off.
+`PENDING_COMPLIANCE_APPROVAL` and cannot be executed until a back office user signs off.
 
 **Why:** supports a firm's own risk-based transaction monitoring and best-execution oversight
 obligations. The specific threshold and criteria are a policy decision for your firm/counsel,
@@ -65,9 +65,16 @@ replace with your own risk appetite and AML procedures.
 
 ### 4. Role-based access control
 
-Four roles (`CLIENT`, `DEALER`, `COMPLIANCE_OFFICER`, `ADMIN`) gate every API endpoint. Clients
-can only see and cancel their own orders. Only compliance/admin can view the system-wide audit
-trail, flag orders for review, or export records.
+Three roles (`CLIENT`, `DEALER`, `BACK_OFFICE`) gate every API endpoint. Clients can only see
+and cancel their own orders. Only Back Office can view the system-wide audit trail, flag
+orders for review, or export records. `BACK_OFFICE` currently combines what were previously
+separate Compliance Officer and Admin roles into one function that checks and administers.
+
+**Interim note:** `BACK_OFFICE` currently also performs the threshold-based order approval
+step (§3), as a stand-in. The firm's intent, pending a final decision, is to introduce a
+separate Manager-level role that holds final trade-approval authority, with Back Office moving
+to a review/flag-only function once that role exists — see the open discussion on the
+accept/approve workflow and dollar threshold in the working notes for this project.
 
 **Why:** access to client records and transaction data should be restricted to those who need
 it, and the compliance function should have independent visibility into all order activity
@@ -104,10 +111,10 @@ code. Disabling MFA requires re-entering the account password (step-up re-authen
 Enrollment, enable, disable, and every MFA login attempt (success or failure) are all written to
 the audit trail.
 
-**Why:** password-only authentication for dealer/compliance/admin accounts — the accounts that
+**Why:** password-only authentication for dealer/back office accounts — the accounts that
 can accept, approve, and execute real trade orders — is a single point of failure. This is
 implemented as an available control, not yet a mandatory one: nothing currently blocks a
-DEALER/COMPLIANCE_OFFICER/ADMIN account from operating without it. **Firm policy should decide
+DEALER/BACK_OFFICE account from operating without it. **Firm policy should decide
 whether to make it mandatory for those roles**, and enforcement would need to be added at the
 login layer (reject login for a privileged role with MFA not yet enabled, rather than just
 offering it) once that policy is set.

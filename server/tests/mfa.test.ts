@@ -14,7 +14,7 @@ describe("MFA (TOTP)", () => {
   });
 
   it("logs in normally when MFA is not enabled", async () => {
-    const { user } = await makeUser("COMPLIANCE_OFFICER", "nomfa");
+    const { user } = await makeUser("BACK_OFFICE", "nomfa");
     const res = await request(app).post("/auth/login").send({ email: user.email, password: PASSWORD });
     expect(res.status).toBe(200);
     expect(res.body.token).toBeDefined();
@@ -22,7 +22,7 @@ describe("MFA (TOTP)", () => {
   });
 
   it("enrolls, requires MFA on next login, and blocks a full session until the code is verified", async () => {
-    const { user, token } = await makeUser("COMPLIANCE_OFFICER", "mfa-flow");
+    const { user, token } = await makeUser("BACK_OFFICE", "mfa-flow");
 
     // Enrollment: setup returns a secret, /enable requires proving possession of it.
     const setupRes = await request(app).post("/auth/mfa/setup").set(authHeader(token));

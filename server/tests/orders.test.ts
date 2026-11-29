@@ -60,7 +60,7 @@ describe("order lifecycle", () => {
   it("routes large orders through mandatory compliance approval (four-eyes)", async () => {
     const { token: clientToken } = await makeUser("CLIENT", "client");
     const { token: dealerToken } = await makeUser("DEALER", "dealer");
-    const { token: complianceToken } = await makeUser("COMPLIANCE_OFFICER", "compliance");
+    const { token: complianceToken } = await makeUser("BACK_OFFICE", "compliance");
 
     const createRes = await request(app)
       .post("/orders")

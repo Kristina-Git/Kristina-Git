@@ -73,7 +73,7 @@ describe("audit trail integrity", () => {
   it("restricts the audit API to compliance officers and admins", async () => {
     const { token: clientToken } = await makeUser("CLIENT", "client");
     const { token: dealerToken } = await makeUser("DEALER", "dealer");
-    const { token: complianceToken } = await makeUser("COMPLIANCE_OFFICER", "compliance");
+    const { token: complianceToken } = await makeUser("BACK_OFFICE", "compliance");
 
     expect((await request(app).get("/audit").set(authHeader(clientToken))).status).toBe(403);
     expect((await request(app).get("/audit").set(authHeader(dealerToken))).status).toBe(403);

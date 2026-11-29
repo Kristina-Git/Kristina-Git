@@ -15,8 +15,8 @@ async function upsertUser(email: string, fullName: string, role: Role, extra: Re
 }
 
 async function main() {
-  const admin = await upsertUser("admin@caymantrade.example", "System Administrator", "ADMIN");
-  const compliance = await upsertUser("compliance@caymantrade.example", "Compliance Officer", "COMPLIANCE_OFFICER");
+  const admin = await upsertUser("admin@caymantrade.example", "System Administrator", "BACK_OFFICE");
+  const compliance = await upsertUser("compliance@caymantrade.example", "Back Office", "BACK_OFFICE");
   const dealer = await upsertUser("dealer@caymantrade.example", "Primary Dealer", "DEALER");
   const dealer2 = await upsertUser("dealer2@caymantrade.example", "Secondary Dealer", "DEALER");
   const client1 = await upsertUser("client1@caymantrade.example", "Alice Client", "CLIENT", {

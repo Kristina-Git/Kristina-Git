@@ -1,4 +1,4 @@
-export type Role = "CLIENT" | "DEALER" | "COMPLIANCE_OFFICER" | "ADMIN";
+export type Role = "CLIENT" | "DEALER" | "BACK_OFFICE";
 
 export interface CurrentUser {
   id: string;

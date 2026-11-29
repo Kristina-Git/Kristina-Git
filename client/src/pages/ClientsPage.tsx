@@ -202,7 +202,7 @@ export default function ClientsPage() {
     refresh();
   }, []);
 
-  const canBulkImport = user?.role === "COMPLIANCE_OFFICER" || user?.role === "ADMIN";
+  const canBulkImport = user?.role === "BACK_OFFICE";
 
   return (
     <div className="dashboard two-col">

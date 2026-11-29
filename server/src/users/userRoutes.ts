@@ -18,10 +18,10 @@ function baseUrlFor(req: import("express").Request): string {
   return process.env.APP_BASE_URL ?? `${req.protocol}://${req.get("host")}`;
 }
 
-// Lets dealers/compliance/admin pick a client when entering an order on their behalf, and
+// Lets dealers/back office pick a client when entering an order on their behalf, and
 // powers the Clients management page. `includeInactive=true` also returns deactivated
 // accounts (management view only -- the order-entry dropdown never wants those).
-userRouter.get("/clients", requireRole("DEALER", "COMPLIANCE_OFFICER", "ADMIN"), async (req, res) => {
+userRouter.get("/clients", requireRole("DEALER", "BACK_OFFICE"), async (req, res) => {
   const includeInactive = req.query.includeInactive === "true";
   const clients = await prisma.user.findMany({
     where: { role: "CLIENT", ...(includeInactive ? {} : { isActive: true }) },
@@ -46,9 +46,9 @@ userRouter.get("/clients", requireRole("DEALER", "COMPLIANCE_OFFICER", "ADMIN"),
 });
 
 // Creates a CLIENT account with no password and returns a one-time invite link for the
-// dealer/compliance/admin who created it to share (or, if SMTP is configured, emails it
+// dealer/back office person who created it to share (or, if SMTP is configured, emails it
 // automatically -- see notifications/emailService.ts).
-userRouter.post("/clients", requireRole("DEALER", "COMPLIANCE_OFFICER", "ADMIN"), async (req, res) => {
+userRouter.post("/clients", requireRole("DEALER", "BACK_OFFICE"), async (req, res) => {
   const parsed = createClientSchema.safeParse(req.body);
   if (!parsed.success) return res.status(400).json({ error: "Invalid request", details: parsed.error.flatten() });
   try {
@@ -61,9 +61,9 @@ userRouter.post("/clients", requireRole("DEALER", "COMPLIANCE_OFFICER", "ADMIN")
 });
 
 // Bulk version: pastes a CSV (or Excel copy-paste, which is tab-separated) of clients and
-// creates an invite for each valid row. Restricted to compliance/admin since it's a bulk,
+// creates an invite for each valid row. Restricted to back office since it's a bulk,
 // harder-to-review action compared to the single-client form.
-userRouter.post("/clients/bulk", requireRole("COMPLIANCE_OFFICER", "ADMIN"), async (req, res) => {
+userRouter.post("/clients/bulk", requireRole("BACK_OFFICE"), async (req, res) => {
   const parsed = bulkImportSchema.safeParse(req.body);
   if (!parsed.success) return res.status(400).json({ error: "Invalid request", details: parsed.error.flatten() });
 

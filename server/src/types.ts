@@ -3,7 +3,7 @@
 // API boundary with zod). Swapping the datasource provider to `postgresql` in production lets
 // you reintroduce real Prisma enums if desired — see prisma/schema.prisma's header comment.
 
-export const ROLES = ["CLIENT", "DEALER", "COMPLIANCE_OFFICER", "ADMIN"] as const;
+export const ROLES = ["CLIENT", "DEALER", "BACK_OFFICE"] as const;
 export type Role = (typeof ROLES)[number];
 
 export const ORDER_SIDES = ["BUY", "SELL"] as const;

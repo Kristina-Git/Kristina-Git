@@ -92,7 +92,7 @@ export default function Login() {
           <ul>
             <li>client1@caymantrade.example — Client</li>
             <li>dealer@caymantrade.example — Dealer</li>
-            <li>compliance@caymantrade.example — Compliance Officer</li>
+            <li>compliance@caymantrade.example — Back Office</li>
           </ul>
         </div>
       </form>

@@ -11,7 +11,7 @@ import AcceptInvite from "./pages/AcceptInvite";
 function homeFor(role: string | undefined) {
   if (role === "CLIENT") return "/client";
   if (role === "DEALER") return "/dealer";
-  if (role === "COMPLIANCE_OFFICER" || role === "ADMIN") return "/compliance";
+  if (role === "BACK_OFFICE") return "/compliance";
   return "/login";
 }
 
@@ -29,8 +29,8 @@ function NavBar() {
       </div>
       <nav className="navbar-links">
         <Link to={homeFor(user.role)}>Dashboard</Link>
-        {(user.role === "COMPLIANCE_OFFICER" || user.role === "ADMIN") && <Link to="/compliance/audit">Audit Trail</Link>}
-        {(user.role === "DEALER" || user.role === "COMPLIANCE_OFFICER" || user.role === "ADMIN") && (
+        {(user.role === "BACK_OFFICE") && <Link to="/compliance/audit">Audit Trail</Link>}
+        {(user.role === "DEALER" || user.role === "BACK_OFFICE") && (
           <Link to="/clients">Clients</Link>
         )}
         <Link to="/security">
@@ -85,7 +85,7 @@ export default function App() {
           <Route
             path="/dealer"
             element={
-              <RequireRole roles={["DEALER", "ADMIN"]}>
+              <RequireRole roles={["DEALER", "BACK_OFFICE"]}>
                 <DealerDashboard />
               </RequireRole>
             }
@@ -93,7 +93,7 @@ export default function App() {
           <Route
             path="/compliance"
             element={
-              <RequireRole roles={["COMPLIANCE_OFFICER", "ADMIN"]}>
+              <RequireRole roles={["BACK_OFFICE"]}>
                 <ComplianceDashboard tab="orders" />
               </RequireRole>
             }
@@ -101,7 +101,7 @@ export default function App() {
           <Route
             path="/compliance/audit"
             element={
-              <RequireRole roles={["COMPLIANCE_OFFICER", "ADMIN"]}>
+              <RequireRole roles={["BACK_OFFICE"]}>
                 <ComplianceDashboard tab="audit" />
               </RequireRole>
             }
@@ -109,7 +109,7 @@ export default function App() {
           <Route
             path="/security"
             element={
-              <RequireRole roles={["CLIENT", "DEALER", "COMPLIANCE_OFFICER", "ADMIN"]}>
+              <RequireRole roles={["CLIENT", "DEALER", "BACK_OFFICE"]}>
                 <SecuritySettings />
               </RequireRole>
             }
@@ -117,7 +117,7 @@ export default function App() {
           <Route
             path="/clients"
             element={
-              <RequireRole roles={["DEALER", "COMPLIANCE_OFFICER", "ADMIN"]}>
+              <RequireRole roles={["DEALER", "BACK_OFFICE"]}>
                 <ClientsPage />
               </RequireRole>
             }

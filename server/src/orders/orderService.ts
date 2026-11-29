@@ -51,7 +51,7 @@ export async function createOrder(actor: AuthUser, input: CreateOrderInput, ipAd
   let clientId: string;
   if (actor.role === "CLIENT") {
     clientId = actor.id;
-  } else if (actor.role === "DEALER" || actor.role === "ADMIN") {
+  } else if (actor.role === "DEALER" || actor.role === "BACK_OFFICE") {
     if (!input.clientId) throw badRequest("clientId is required when a dealer enters an order on behalf of a client");
     const client = await prisma.user.findUnique({ where: { id: input.clientId } });
     if (!client || client.role !== "CLIENT") throw badRequest("clientId does not refer to a valid client");
@@ -198,11 +198,11 @@ async function transition(
   });
 }
 
-/** DEALER (or ADMIN) accepts a pending order. Enforces maker-checker: the accepting user
+/** DEALER (or BACK_OFFICE) accepts a pending order. Enforces maker-checker: the accepting user
  * cannot be the same user who created the order. Large / market orders route to compliance
  * approval instead of straight to ACCEPTED. */
 export async function acceptOrder(actor: AuthUser, orderId: string, ipAddress: string) {
-  if (actor.role !== "DEALER" && actor.role !== "ADMIN") throw forbidden("Only dealers may accept orders");
+  if (actor.role !== "DEALER" && actor.role !== "BACK_OFFICE") throw forbidden("Only dealers may accept orders");
 
   return transition(actor, orderId, ipAddress, ["PENDING_REVIEW"], (order) => {
     if (order.createdById === actor.id) {
@@ -219,7 +219,7 @@ export async function acceptOrder(actor: AuthUser, orderId: string, ipAddress: s
 }
 
 export async function rejectOrder(actor: AuthUser, orderId: string, reason: string, ipAddress: string) {
-  if (!["DEALER", "COMPLIANCE_OFFICER", "ADMIN"].includes(actor.role)) {
+  if (!["DEALER", "BACK_OFFICE"].includes(actor.role)) {
     throw forbidden("Only dealers or compliance officers may reject orders");
   }
   return transition(actor, orderId, ipAddress, ["PENDING_REVIEW", "PENDING_COMPLIANCE_APPROVAL"], () => ({
@@ -230,11 +230,11 @@ export async function rejectOrder(actor: AuthUser, orderId: string, reason: stri
   }));
 }
 
-/** COMPLIANCE_OFFICER approves an order that breached the auto-review threshold. Enforces
- * four-eyes: the approving compliance officer cannot be the user who originally entered the
+/** BACK_OFFICE approves an order that breached the auto-review threshold. Enforces
+ * four-eyes: the approving back office user cannot be the user who originally entered the
  * order. */
 export async function approveCompliance(actor: AuthUser, orderId: string, notes: string | undefined, ipAddress: string) {
-  if (actor.role !== "COMPLIANCE_OFFICER" && actor.role !== "ADMIN") {
+  if (actor.role !== "BACK_OFFICE") {
     throw forbidden("Only compliance officers may approve orders");
   }
   return transition(actor, orderId, ipAddress, ["PENDING_COMPLIANCE_APPROVAL"], (order) => {
@@ -258,7 +258,7 @@ export interface ExecuteOrderInput {
 }
 
 export async function executeOrder(actor: AuthUser, orderId: string, input: ExecuteOrderInput, ipAddress: string) {
-  if (actor.role !== "DEALER" && actor.role !== "ADMIN") throw forbidden("Only dealers may execute orders");
+  if (actor.role !== "DEALER" && actor.role !== "BACK_OFFICE") throw forbidden("Only dealers may execute orders");
 
   return transition(actor, orderId, ipAddress, ["ACCEPTED", "COMPLIANCE_APPROVED"], (order) => {
     if (input.executedQuantity > order.quantity) {
@@ -330,9 +330,9 @@ export async function cancelOrder(actor: AuthUser, orderId: string, reason: stri
 }
 
 /** Flags an order for AML / best-execution review without changing its lifecycle status.
- * Compliance-only. The flag and rationale are themselves audit-logged. */
+ * Back-office-only. The flag and rationale are themselves audit-logged. */
 export async function flagOrder(actor: AuthUser, orderId: string, notes: string, ipAddress: string) {
-  if (actor.role !== "COMPLIANCE_OFFICER" && actor.role !== "ADMIN") {
+  if (actor.role !== "BACK_OFFICE") {
     throw forbidden("Only compliance officers may flag orders");
   }
   return prisma.$transaction(async (tx) => {
@@ -358,7 +358,7 @@ export async function flagOrder(actor: AuthUser, orderId: string, notes: string,
 }
 
 /** Compliance requests that the client confirm the fee charged on a specific executed order
- * -- e.g. responding to an external auditor sampling transactions. Only compliance/admin can
+ * -- e.g. responding to an external auditor sampling transactions. Only back office can
  * request it, and only on an already-executed order (there's nothing to confirm otherwise). */
 export async function requestFeeConfirmation(
   actor: AuthUser,
@@ -366,7 +366,7 @@ export async function requestFeeConfirmation(
   agreedFeePercent: number,
   ipAddress: string
 ) {
-  if (actor.role !== "COMPLIANCE_OFFICER" && actor.role !== "ADMIN") {
+  if (actor.role !== "BACK_OFFICE") {
     throw forbidden("Only compliance officers may request fee confirmation");
   }
   return prisma.$transaction(async (tx) => {
